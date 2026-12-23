@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レンズ画角シミュレーター | 配信パッケージ販売サイト</title>
+<meta name="description" content="センサーサイズと焦点距離、被写体までの距離をスライダーで変えながら、身長170cmの人物が16:9フレームにどう収まるかを側面図・上面図とファインダープレビューで確認できるシミュレーターです。">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0b0d10; --surface:#15181d; --surface-2:#1f232a; --text:#f2f2ee; --dim:#a6abb4;
+  --border:#2b3038; --accent:#f59e0b; --accent-strong:#fbbf24; --accent-ink:#1c1304;
+  --signal:#38bdf8; --green:#4ade80; --dark-band:#060708;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:72rem;margin:0 auto;padding-left:1rem;padding-right:1rem}
+.num{font-family:ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent-strong)}
+header.page{border-bottom:1px solid var(--border);background:var(--dark-band);padding:2rem 0 1.5rem}
+header.page h1{font-size:1.625rem;line-height:1.35;margin:.5rem 0 .5rem}
+header.page .lead{color:var(--dim);max-width:44rem}
+.backlink{font-size:.875rem;text-decoration:none}
+.backlink:hover{text-decoration:underline}
+main{padding:1.5rem 0 2.5rem;display:grid;gap:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.card h2{font-size:1.0625rem;margin:0 0 .75rem}
+.card .note{color:var(--dim);font-size:.8125rem;margin-top:.75rem}
+.ctrl{margin-bottom:1.25rem}
+.ctrl:last-child{margin-bottom:0}
+.ctrl-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.375rem}
+.ctrl-head label{font-weight:600}
+.ctrl-value{font-size:1.375rem;color:var(--accent-strong)}
+.ctrl-value small{font-size:.8125rem;color:var(--dim);margin-left:.25rem}
+input[type="range"]{width:100%;accent-color:var(--accent);height:2rem;cursor:pointer}
+.scale-labels{display:flex;justify-content:space-between;color:var(--dim);font-size:.75rem}
+.chips{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.5rem}
+.chips button{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:9999px;padding:.25rem .75rem;font-size:.8125rem;cursor:pointer;font-family:inherit}
+.chips button:hover{border-color:var(--accent);color:var(--accent-strong)}
+.chips button.active{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:600}
+.grid2{display:grid;gap:1.25rem}
+@media(min-width:900px){.grid2{grid-template-columns:3fr 2fr}}
+svg.diagram{width:100%;height:auto;display:block}
+.finder{position:relative;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#101318;aspect-ratio:16/9}
+.finder svg{width:100%;height:100%;display:block}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem}
+.stat{background:var(--surface-2);border-radius:8px;padding:.625rem .75rem}
+.stat .k{font-size:.75rem;color:var(--dim)}
+.stat .v{font-size:1.125rem}
+.judge{margin-top:1rem;border-radius:8px;padding:.75rem 1rem;font-weight:600;background:rgba(245,158,11,.12);border:1px solid var(--accent);color:var(--accent-strong)}
+.judge.ok{background:rgba(74,222,128,.1);border-color:var(--green);color:var(--green)}
+.hints{margin-top:.75rem;color:var(--dim);font-size:.875rem}
+footer{border-top:1px solid var(--border);padding:1.25rem 0 2rem;color:var(--dim);font-size:.8125rem}
+</style>
+</head>
+<body>
+
+<!-- 人物シルエット定義（100×340単位 = 幅50cm×身長170cm） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="personShape">
+      <circle cx="50" cy="17" r="17"/>
+      <rect x="44" y="32" width="12" height="10"/>
+      <path d="M30 48 Q50 40 70 48 L74 126 Q50 134 26 126 Z"/>
+      <rect x="13" y="52" width="12" height="80" rx="6" transform="rotate(5 19 52)"/>
+      <rect x="75" y="52" width="12" height="80" rx="6" transform="rotate(-5 81 52)"/>
+      <rect x="32" y="128" width="15" height="203" rx="6"/>
+      <rect x="53" y="128" width="15" height="203" rx="6"/>
+      <rect x="29" y="329" width="20" height="11" rx="5"/>
+      <rect x="51" y="329" width="20" height="11" rx="5"/>
+    </g>
+  </defs>
+</svg>
+
+<header class="page">
+  <div class="wrap">
+    <a class="backlink" href="index.html">← 配信パッケージ販売サイトへ戻る</a>
+    <h1>レンズ画角シミュレーター</h1>
+    <p class="lead">センサーサイズ・焦点距離・被写体までの距離を動かすと、身長170cmの人物が16:9フレームにどう収まるかが分かります。配信カメラの設置距離やレンズ選びの目安にご利用ください。</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card" aria-label="条件設定">
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <label>センサーサイズ</label>
+        <span class="ctrl-value num"><span id="sensorVal">36 × 24</span><small>mm</small></span>
+      </div>
+      <div class="chips" id="sensorChips" role="group" aria-label="センサーサイズの選択"></div>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <label for="focal">焦点距離（実焦点距離）</label>
+        <span class="ctrl-value num"><span id="focalVal">50</span><small>mm（35mm判換算 <span id="focalEq">50</span>mm）</small></span>
+      </div>
+      <input type="range" id="focal" min="0" max="1000" step="1" value="295" aria-describedby="focalVal">
+      <div class="scale-labels"><span>8mm（超広角）</span><span>4000mm（超望遠）</span></div>
+      <div class="chips" id="focalChips" role="group" aria-label="焦点距離のプリセット"></div>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <label for="dist">被写体までの距離</label>
+        <span class="ctrl-value num"><span id="distVal">3.0</span><small>m</small></span>
+      </div>
+      <input type="range" id="dist" min="0" max="1000" step="1" value="299">
+      <div class="scale-labels"><span>0.5m</span><span>200m</span></div>
+      <div class="chips" id="distChips" role="group" aria-label="距離のプリセット"></div>
+    </div>
+    <p class="note">画角と収まる大きさは、選択したセンサーの16:9フレーム（幅いっぱい、高さは幅×9/16）基準で計算しています。焦点距離は実焦点距離で、35mm判換算はセンサーサイズから自動で計算します。</p>
+  </section>
+
+  <section class="card" aria-label="側面図">
+    <h2>側面図（カメラと被写体の位置関係）</h2>
+    <svg class="diagram" id="sideSvg" viewBox="0 0 960 360" role="img" aria-label="カメラの画角と人物の位置関係を示す側面図">
+      <!-- 画角の扇 -->
+      <polygon id="wedge" points="" fill="rgba(245,158,11,.13)" stroke="#f59e0b" stroke-width="1.5"/>
+      <!-- 地面 -->
+      <line x1="20" y1="308" x2="945" y2="308" stroke="#2b3038" stroke-width="2"/>
+      <!-- カメラ -->
+      <g>
+        <rect x="48" y="203" width="34" height="26" rx="4" fill="#1f232a" stroke="#a6abb4" stroke-width="1.5"/>
+        <rect x="58" y="196" width="12" height="8" rx="2" fill="#1f232a" stroke="#a6abb4" stroke-width="1.5"/>
+        <polygon points="82,209 94,216 82,223" fill="#1f232a" stroke="#a6abb4" stroke-width="1.5"/>
+        <line x1="58" y1="229" x2="46" y2="308" stroke="#a6abb4" stroke-width="2"/>
+        <line x1="74" y1="229" x2="86" y2="308" stroke="#a6abb4" stroke-width="2"/>
+        <text x="65" y="186" text-anchor="middle" fill="#a6abb4" font-size="13">カメラ</text>
+      </g>
+      <!-- 画角ラベル -->
+      <text id="angleLabel" x="110" y="120" fill="#fbbf24" font-size="14" class="num"></text>
+      <!-- 人物（全体・薄） -->
+      <use href="#personShape" id="personSideDim" fill="#3a4150"/>
+      <!-- 人物（画角内・強調） -->
+      <clipPath id="personClip"><rect id="personClipRect" x="0" y="0" width="960" height="360"/></clipPath>
+      <use href="#personShape" id="personSideLit" fill="#f59e0b" clip-path="url(#personClip)"/>
+      <!-- 人物の身長注記 -->
+      <g stroke="#a6abb4" stroke-width="1">
+        <line id="hLine" x1="0" y1="129" x2="0" y2="308"/>
+        <line id="hTickT" x1="0" y1="129" x2="0" y2="129"/>
+        <line id="hTickB" x1="0" y1="308" x2="0" y2="308"/>
+      </g>
+      <text id="hLabel" x="0" y="222" fill="#a6abb4" font-size="13" text-anchor="end">170cm</text>
+      <!-- フレーム高さのブラケット -->
+      <g stroke="#38bdf8" stroke-width="1.5">
+        <line id="spanLine" x1="0" y1="0" x2="0" y2="0"/>
+        <line id="spanTickT" x1="0" y1="0" x2="0" y2="0"/>
+        <line id="spanTickB" x1="0" y1="0" x2="0" y2="0"/>
+      </g>
+      <text id="spanLabel" x="0" y="0" fill="#38bdf8" font-size="13" class="num"></text>
+      <!-- 距離の寸法 -->
+      <g stroke="#a6abb4" stroke-width="1">
+        <line id="dLine" x1="94" y1="330" x2="0" y2="330"/>
+        <line x1="94" y1="324" x2="94" y2="336"/>
+        <line id="dTick" x1="0" y1="324" x2="0" y2="336"/>
+      </g>
+      <text id="dLabel" x="0" y="352" fill="#f2f2ee" font-size="14" text-anchor="middle" class="num"></text>
+    </svg>
+    <p class="note">模式図です。縦横の縮尺は実際とは異なります。オレンジ色の部分が画角（垂直方向）に収まる範囲です。被写体が画面中央に来るようカメラを向けた場合を想定しています。</p>
+  </section>
+
+  <section class="card" aria-label="上面図">
+    <h2>上面図（上から見た位置関係・水平画角）</h2>
+    <svg class="diagram" id="topSvg" viewBox="0 0 960 360" role="img" aria-label="カメラの水平画角と人物の位置関係を示す上面図">
+      <!-- 画角の扇 -->
+      <polygon id="wedgeT" points="" fill="rgba(245,158,11,.13)" stroke="#f59e0b" stroke-width="1.5"/>
+      <!-- カメラ（上面） -->
+      <g>
+        <rect x="48" y="167" width="34" height="26" rx="4" fill="#1f232a" stroke="#a6abb4" stroke-width="1.5"/>
+        <rect x="56" y="159" width="12" height="8" rx="2" fill="#1f232a" stroke="#a6abb4" stroke-width="1.5"/>
+        <polygon points="82,173 94,180 82,187" fill="#1f232a" stroke="#a6abb4" stroke-width="1.5"/>
+        <text x="65" y="150" text-anchor="middle" fill="#a6abb4" font-size="13">カメラ</text>
+      </g>
+      <!-- 画角ラベル -->
+      <text id="angleLabelT" x="110" y="120" fill="#fbbf24" font-size="14" class="num"></text>
+      <!-- 人物（全体・薄） -->
+      <ellipse id="personTopDim" cx="0" cy="180" rx="14" ry="26" fill="#3a4150"/>
+      <!-- 人物（画角内・強調） -->
+      <clipPath id="personClipT"><rect id="personClipRectT" x="0" y="0" width="960" height="360"/></clipPath>
+      <ellipse id="personTopLit" cx="0" cy="180" rx="14" ry="26" fill="#f59e0b" clip-path="url(#personClipT)"/>
+      <!-- フレーム幅のブラケット -->
+      <g stroke="#38bdf8" stroke-width="1.5">
+        <line id="spanLineT" x1="0" y1="0" x2="0" y2="0"/>
+        <line id="spanTickTT" x1="0" y1="0" x2="0" y2="0"/>
+        <line id="spanTickTB" x1="0" y1="0" x2="0" y2="0"/>
+      </g>
+      <text id="spanLabelT" x="0" y="0" fill="#38bdf8" font-size="13" class="num"></text>
+      <!-- 距離の寸法 -->
+      <g stroke="#a6abb4" stroke-width="1">
+        <line id="dLineT" x1="94" y1="330" x2="0" y2="330"/>
+        <line x1="94" y1="324" x2="94" y2="336"/>
+        <line id="dTickT" x1="0" y1="324" x2="0" y2="336"/>
+      </g>
+      <text id="dLabelT" x="0" y="352" fill="#f2f2ee" font-size="14" text-anchor="middle" class="num"></text>
+    </svg>
+    <p class="note">模式図です。縦横の縮尺は実際とは異なります。オレンジ色の部分が画角（水平方向）に収まる範囲、水色の線が被写体位置で画面の幅に収まる範囲です。</p>
+  </section>
+
+  <div class="grid2">
+    <section class="card" aria-label="ファインダープレビュー">
+      <h2>ファインダープレビュー（16:9・横位置）</h2>
+      <div class="finder">
+        <svg id="finderSvg" viewBox="0 0 320 180" preserveAspectRatio="none" role="img" aria-label="ファインダー内での人物の収まり具合">
+          <rect id="finderBg" x="0" y="0" width="320" height="180" style="fill:var(--surface-2)"/>
+          <g id="grid" stroke="#2b3038" stroke-width="0.8"></g>
+          <line id="groundLine" x1="0" y1="0" x2="320" y2="0" stroke="#a6abb4" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.6"/>
+          <use href="#personShape" id="personFinder" fill="#f2f2ee"/>
+        </svg>
+      </div>
+      <p class="note">破線は地面の位置です。人物は画面中央に捉えた場合の大きさで表示しています（16:9フレーム基準）。</p>
+    </section>
+
+    <section class="card" aria-label="数値">
+      <h2>数値</h2>
+      <div class="stats">
+        <div class="stat"><div class="k">水平画角</div><div class="v num" id="hFov">-</div></div>
+        <div class="stat"><div class="k">垂直画角</div><div class="v num" id="vFov">-</div></div>
+        <div class="stat"><div class="k">画面に収まる高さ（被写体位置）</div><div class="v num" id="frameH">-</div></div>
+        <div class="stat"><div class="k">画面に収まる幅（被写体位置）</div><div class="v num" id="frameW">-</div></div>
+        <div class="stat"><div class="k">人物が画面の高さに占める割合</div><div class="v num" id="ratio">-</div></div>
+        <div class="stat"><div class="k">ショットの目安</div><div class="v" id="shotKind">-</div></div>
+      </div>
+      <div class="judge" id="judge">-</div>
+      <p class="hints" id="hints">-</p>
+    </section>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>計算は選択したセンサーサイズの16:9フレーム基準です。垂直画角 = 2×atan（センサー幅×9/16÷2÷焦点距離）、画面に収まる高さ = 距離 × センサー幅×9/16 ÷ 焦点距離、水平画角 = 2×atan（センサー幅÷2÷焦点距離）、画面に収まる幅 = 距離 × センサー幅 ÷ 焦点距離 で算出しています。実際のレンズの画角は機種やフォーカス位置により多少異なります。</p>
+    <p><a href="index.html">配信パッケージ販売サイト トップへ</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var PERSON_CM = 170;
+var focalEl = document.getElementById("focal");
+var distEl  = document.getElementById("dist");
+var $ = function(id){ return document.getElementById(id); };
+
+var SENSORS = [
+  { id:"ff",    label:"フルフレーム",         w:36,   h:24   },
+  { id:"apsc",  label:"APS-C",                w:23.5, h:15.6 },
+  { id:"apscC", label:"APS-C（キヤノン）",    w:22.3, h:14.9 },
+  { id:"mft",   label:"マイクロフォーサーズ", w:17.3, h:13.0 },
+  { id:"one",   label:"1型",                  w:13.2, h:8.8  }
+];
+var sensor = SENSORS[0];
+function cropFactor(s){ return Math.sqrt(36*36 + 24*24) / Math.sqrt(s.w*s.w + s.h*s.h); }
+
+function focalFromSlider(v){ return 8 * Math.pow(4000/8, v/1000); }
+function sliderFromFocal(f){ return Math.round(1000 * Math.log(f/8) / Math.log(4000/8)); }
+function distFromSlider(v){ return 0.5 * Math.pow(200/0.5, v/1000); }
+function sliderFromDist(d){ return Math.round(1000 * Math.log(d/0.5) / Math.log(200/0.5)); }
+
+function fmtLen(cm){
+  if (cm >= 1000) return (cm/100).toFixed(2) + " m";
+  if (cm >= 100)  return (cm/100).toFixed(2) + " m（" + Math.round(cm) + " cm）";
+  return cm.toFixed(1) + " cm";
+}
+function fmtPct(p){
+  if (p >= 1000) return Math.round(p).toLocaleString("ja-JP") + " %";
+  if (p < 10) return p.toFixed(1) + " %";
+  return p.toFixed(0) + " %";
+}
+
+/* プリセット */
+var focalPresets = [8,14,24,35,50,85,135,200,400,800,2000,4000];
+var fc = $("focalChips");
+focalPresets.forEach(function(f){
+  var b = document.createElement("button");
+  b.type = "button"; b.textContent = f + "mm"; b.className = "num";
+  b.addEventListener("click", function(){ focalEl.value = sliderFromFocal(f); update(); });
+  fc.appendChild(b);
+});
+var distPresets = [1,3,10,30,100,200];
+var dc = $("distChips");
+distPresets.forEach(function(d){
+  var b = document.createElement("button");
+  b.type = "button"; b.textContent = d + "m"; b.className = "num";
+  b.addEventListener("click", function(){ distEl.value = sliderFromDist(d); update(); });
+  dc.appendChild(b);
+});
+
+/* センサー選択 */
+var sc = $("sensorChips");
+SENSORS.forEach(function(s){
+  var b = document.createElement("button");
+  b.type = "button"; b.textContent = s.label;
+  if (s === sensor) b.className = "active";
+  b.addEventListener("click", function(){
+    sensor = s;
+    var btns = sc.children;
+    for (var i = 0; i < btns.length; i++) btns[i].className = (SENSORS[i] === s) ? "active" : "";
+    update();
+  });
+  sc.appendChild(b);
+});
+
+/* 側面図の固定寸法 */
+var GROUND_Y = 308, CAM_X = 94, CAM_Y = 219, YS = 1.05; /* 1cm = 1.05px */
+var PERSON_TOP = GROUND_Y - PERSON_CM * YS; /* 129.5 */
+
+function update(){
+  var f = focalFromSlider(parseFloat(focalEl.value));
+  var D = distFromSlider(parseFloat(distEl.value)); /* m */
+  var fDisp = Math.round(f);
+  $("focalVal").textContent = fDisp;
+  $("focalEq").textContent = Math.round(f * cropFactor(sensor)).toLocaleString("ja-JP");
+  $("sensorVal").textContent = sensor.w + " × " + sensor.h;
+  $("distVal").textContent = D.toFixed(1);
+
+  var effH = sensor.w * 9 / 16; /* 16:9フレームの実効センサー高さ mm */
+  var vFov = 2 * Math.atan(effH / 2 / f) * 180 / Math.PI;
+  var hFov = 2 * Math.atan(sensor.w / 2 / f) * 180 / Math.PI;
+  var H = D * 100 * effH / f; /* cm: その距離で16:9フレーム縦に収まる高さ */
+  var W = D * 100 * sensor.w / f; /* cm: 横 */
+  var ratio = PERSON_CM / H * 100;
+
+  /* 数値表示 */
+  $("hFov").textContent = hFov.toFixed(1) + "°";
+  $("vFov").textContent = vFov.toFixed(1) + "°";
+  $("frameH").textContent = fmtLen(H);
+  $("frameW").textContent = fmtLen(W);
+  $("ratio").textContent = fmtPct(ratio);
+
+  var kind, judge, ok;
+  if (H >= 170){ kind = "全身ショット"; judge = "全身が収まります"; ok = true; }
+  else if (H >= 110){ kind = "膝上ショット相当"; judge = "全身は見切れます（膝上ショット相当の大きさ）"; ok = false; }
+  else if (H >= 80){ kind = "上半身ショット相当"; judge = "上半身ショット相当の大きさです"; ok = false; }
+  else if (H >= 65){ kind = "ウェストアップ相当"; judge = "ウェストアップ相当の大きさです"; ok = false; }
+  else if (H >= 50){ kind = "バストアップ相当"; judge = "バストアップ相当の大きさです"; ok = false; }
+  else if (H >= 28){ kind = "顔アップ相当"; judge = "顔アップ相当の大きさです"; ok = false; }
+  else { kind = "顔の一部のアップ相当"; judge = "顔の一部のアップ相当の大きさです"; ok = false; }
+  $("shotKind").textContent = kind;
+  var j = $("judge");
+  j.textContent = (ok ? "○ " : "△ ") + judge + "（画面の高さ " + fmtLen(H) + " に対して人物170cm）";
+  j.className = "judge" + (ok ? " ok" : "");
+
+  var dFull = 170 * f / (100 * effH); /* 全身が収まる最小距離 m */
+  var fFull = D * 100 * effH / 170; /* 現在の距離で全身が収まる最大焦点距離 mm */
+  var hint1 = "この焦点距離で全身を収めるには " + dFull.toFixed(2) + " m 以上離れてください。";
+  if (dFull > 200) hint1 += "（このページの距離上限200mを超えます）";
+  var hint2;
+  if (fFull < 8) hint2 = "いまの距離 " + D.toFixed(1) + " m では、最広角の8mmでも全身は収まりません。";
+  else hint2 = "いまの距離 " + D.toFixed(1) + " m で全身を収めるには、焦点距離 " + Math.floor(fFull) + " mm 以下が目安です。";
+  $("hints").textContent = hint1 + hint2;
+
+  /* ---- 側面図 ---- */
+  var sq = Math.log(D / 0.5) / Math.log(200 / 0.5);
+  var px = 170 + sq * 690; /* 人物のx座標: 170〜860 */
+  var halfPx = (H / 2) * YS;
+  var x2 = px + 42;
+  var k = (x2 - CAM_X) / (px - CAM_X);
+  var yTop = CAM_Y - halfPx * k, yBot = CAM_Y + halfPx * k;
+  $("wedge").setAttribute("points",
+    CAM_X + "," + CAM_Y + " " + x2 + "," + yTop.toFixed(1) + " " + x2 + "," + yBot.toFixed(1));
+  $("angleLabel").textContent = "垂直画角 " + vFov.toFixed(1) + "°";
+  $("angleLabel").setAttribute("x", CAM_X + 16);
+  $("angleLabel").setAttribute("y", Math.max(24, Math.min(yTop, CAM_Y - 60)));
+
+  var personScaleY = (PERSON_CM * YS) / 340;
+  var personScaleX = personScaleY * 0.5;
+  var personTx = px - 50 * personScaleX;
+  var tr = "translate(" + personTx.toFixed(1) + "," + PERSON_TOP.toFixed(1) + ") scale(" + personScaleX.toFixed(3) + "," + personScaleY.toFixed(3) + ")";
+  $("personSideDim").setAttribute("transform", tr);
+  $("personSideLit").setAttribute("transform", tr);
+  var clip = $("personClipRect");
+  clip.setAttribute("x", px - 30);
+  clip.setAttribute("width", 60);
+  clip.setAttribute("y", Math.max(PERSON_TOP, CAM_Y - halfPx));
+  clip.setAttribute("height", Math.max(0, Math.min(GROUND_Y, CAM_Y + halfPx) - Math.max(PERSON_TOP, CAM_Y - halfPx)));
+
+  var hx = px - 26;
+  $("hLine").setAttribute("x1", hx); $("hLine").setAttribute("x2", hx);
+  $("hTickT").setAttribute("x1", hx - 5); $("hTickT").setAttribute("x2", hx + 5);
+  $("hTickB").setAttribute("x1", hx - 5); $("hTickB").setAttribute("x2", hx + 5);
+  $("hLabel").setAttribute("x", hx - 9);
+
+  var sx = Math.min(px + 30, 928);
+  var sTop = CAM_Y - halfPx, sBot = CAM_Y + halfPx;
+  $("spanLine").setAttribute("x1", sx); $("spanLine").setAttribute("x2", sx);
+  $("spanLine").setAttribute("y1", sTop); $("spanLine").setAttribute("y2", sBot);
+  $("spanTickT").setAttribute("x1", sx - 5); $("spanTickT").setAttribute("x2", sx + 5);
+  $("spanTickT").setAttribute("y1", sTop); $("spanTickT").setAttribute("y2", sTop);
+  $("spanTickB").setAttribute("x1", sx - 5); $("spanTickB").setAttribute("x2", sx + 5);
+  $("spanTickB").setAttribute("y1", sBot); $("spanTickB").setAttribute("y2", sBot);
+  var sl = $("spanLabel");
+  sl.textContent = "画面の高さ " + fmtLen(H);
+  sl.setAttribute("x", sx + 10);
+  sl.setAttribute("y", Math.max(16, Math.min(sTop - 8, 300)));
+  sl.setAttribute("text-anchor", sx > 800 ? "end" : "start");
+  if (sx > 800) sl.setAttribute("x", sx - 10);
+
+  $("dLine").setAttribute("x2", px);
+  $("dTick").setAttribute("x1", px); $("dTick").setAttribute("x2", px);
+  var dl = $("dLabel");
+  dl.textContent = "距離 " + D.toFixed(1) + " m";
+  dl.setAttribute("x", (CAM_X + px) / 2);
+
+  /* ---- 上面図 ---- */
+  var CY = 180;
+  var halfWPx = (W / 2) * YS;
+  var yTopT = CY - halfWPx * k, yBotT = CY + halfWPx * k;
+  $("wedgeT").setAttribute("points",
+    CAM_X + "," + CY + " " + x2 + "," + yTopT.toFixed(1) + " " + x2 + "," + yBotT.toFixed(1));
+  $("angleLabelT").textContent = "水平画角 " + hFov.toFixed(1) + "°";
+  $("angleLabelT").setAttribute("x", CAM_X + 16);
+  $("angleLabelT").setAttribute("y", Math.max(24, Math.min(yTopT, CY - 60)));
+  $("personTopDim").setAttribute("cx", px);
+  $("personTopLit").setAttribute("cx", px);
+  var clipT = $("personClipRectT");
+  clipT.setAttribute("x", px - 20);
+  clipT.setAttribute("width", 40);
+  clipT.setAttribute("y", Math.max(0, CY - halfWPx));
+  clipT.setAttribute("height", Math.max(0, Math.min(360, CY + halfWPx) - Math.max(0, CY - halfWPx)));
+
+  var sxT = Math.min(px + 30, 928);
+  var sTopT = CY - halfWPx, sBotT = CY + halfWPx;
+  $("spanLineT").setAttribute("x1", sxT); $("spanLineT").setAttribute("x2", sxT);
+  $("spanLineT").setAttribute("y1", sTopT); $("spanLineT").setAttribute("y2", sBotT);
+  $("spanTickTT").setAttribute("x1", sxT - 5); $("spanTickTT").setAttribute("x2", sxT + 5);
+  $("spanTickTT").setAttribute("y1", sTopT); $("spanTickTT").setAttribute("y2", sTopT);
+  $("spanTickTB").setAttribute("x1", sxT - 5); $("spanTickTB").setAttribute("x2", sxT + 5);
+  $("spanTickTB").setAttribute("y1", sBotT); $("spanTickTB").setAttribute("y2", sBotT);
+  var slT = $("spanLabelT");
+  slT.textContent = "画面の幅 " + fmtLen(W);
+  slT.setAttribute("x", sxT + 10);
+  slT.setAttribute("y", Math.max(16, Math.min(sTopT - 8, 344)));
+  slT.setAttribute("text-anchor", sxT > 800 ? "end" : "start");
+  if (sxT > 800) slT.setAttribute("x", sxT - 10);
+
+  $("dLineT").setAttribute("x2", px);
+  $("dTickT").setAttribute("x1", px); $("dTickT").setAttribute("x2", px);
+  var dlT = $("dLabelT");
+  dlT.textContent = "距離 " + D.toFixed(1) + " m";
+  dlT.setAttribute("x", (CAM_X + px) / 2);
+
+  /* ---- ファインダープレビュー ---- */
+  var svg = $("finderSvg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  var bg = $("finderBg");
+  bg.setAttribute("width", W); bg.setAttribute("height", H);
+  var grid = $("grid");
+  while (grid.firstChild) grid.removeChild(grid.firstChild);
+  var NS = "http://www.w3.org/2000/svg";
+  [1, 2].forEach(function(i){
+    var vl = document.createElementNS(NS, "line");
+    vl.setAttribute("x1", W * i / 3); vl.setAttribute("x2", W * i / 3);
+    vl.setAttribute("y1", 0); vl.setAttribute("y2", H);
+    vl.setAttribute("stroke-width", Math.max(W, H) / 300);
+    grid.appendChild(vl);
+    var hl = document.createElementNS(NS, "line");
+    hl.setAttribute("y1", H * i / 3); hl.setAttribute("y2", H * i / 3);
+    hl.setAttribute("x1", 0); hl.setAttribute("x2", W);
+    hl.setAttribute("stroke-width", Math.max(W, H) / 300);
+    grid.appendChild(hl);
+  });
+  var gl = $("groundLine");
+  var groundY = (H + PERSON_CM) / 2;
+  gl.setAttribute("x2", W);
+  gl.setAttribute("y1", groundY); gl.setAttribute("y2", groundY);
+  gl.setAttribute("stroke-width", Math.max(W, H) / 300);
+  var pf = $("personFinder");
+  pf.setAttribute("transform",
+    "translate(" + (W / 2 - 25) + "," + ((H - PERSON_CM) / 2) + ") scale(0.5)");
+}
+
+focalEl.addEventListener("input", update);
+distEl.addEventListener("input", update);
+update();
+})();
+</script>
+</body>
+</html>

@@ -42,8 +42,29 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:2rem;cursor:poi
 .grid2{display:grid;gap:1.25rem}
 @media(min-width:900px){.grid2{grid-template-columns:3fr 2fr}}
 svg.diagram{width:100%;height:auto;display:block}
-.finder{position:relative;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#101318;aspect-ratio:16/9}
+.finder{position:relative;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#101318;aspect-ratio:16/9;cursor:grab;touch-action:none}
+.finder:active{cursor:grabbing}
 .finder svg{width:100%;height:100%;display:block}
+.notes-sec p{color:var(--dim);font-size:.8125rem;margin:.5rem 0}
+.notes-sec p:first-of-type{margin-top:0}
+.notes-sec p:last-child{margin-bottom:0}
+.notes-sec .hints{color:var(--text);font-size:.875rem;margin-top:0}
+@media (orientation: portrait){
+  header.page{padding:.75rem 0 .5rem}
+  header.page h1{font-size:1.25rem;margin:.25rem 0}
+  main{padding:.75rem 0 1.5rem;gap:.75rem}
+  .card{padding:.75rem}
+  .card h2{margin-bottom:.5rem}
+  .ctrl{margin-bottom:.625rem}
+  .ctrl-value{font-size:1.125rem}
+  input[type="range"]{height:1.25rem}
+  .chips{gap:.25rem;margin-top:.375rem}
+  .chips button{padding:.125rem .5rem;font-size:.75rem}
+  .scale-labels{font-size:.6875rem}
+  .stats{gap:.5rem;margin-top:.75rem}
+  .judge{margin-top:.75rem}
+  .finder{width:min(100%, calc((100vh - 29rem) * 16 / 9));width:min(100%, calc((100dvh - 29rem) * 16 / 9));margin-left:auto;margin-right:auto}
+}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem}
 .stat{background:var(--surface-2);border-radius:8px;padding:.625rem .75rem}
 .stat .k{font-size:.75rem;color:var(--dim)}
@@ -77,7 +98,6 @@ footer{border-top:1px solid var(--border);padding:1.25rem 0 2rem;color:var(--dim
   <div class="wrap">
     <a class="backlink" href="index.html">← 配信パッケージ販売サイトへ戻る</a>
     <h1>レンズ画角シミュレーター</h1>
-    <p class="lead">センサーサイズ・焦点距離・被写体までの距離を動かすと、身長170cmの人物が16:9フレームにどう収まるかが分かります。配信カメラの設置距離やレンズ選びの目安にご利用ください。</p>
   </div>
 </header>
 
@@ -109,8 +129,34 @@ footer{border-top:1px solid var(--border);padding:1.25rem 0 2rem;color:var(--dim
       <div class="scale-labels"><span>0.5m</span><span>200m</span></div>
       <div class="chips" id="distChips" role="group" aria-label="距離のプリセット"></div>
     </div>
-    <p class="note">画角と収まる大きさは、選択したセンサーの16:9フレーム（幅いっぱい、高さは幅×9/16）基準で計算しています。焦点距離は実焦点距離で、35mm判換算はセンサーサイズから自動で計算します。</p>
   </section>
+
+  <div class="grid2">
+    <section class="card" aria-label="ファインダープレビュー">
+      <h2>ファインダープレビュー（16:9・横位置）</h2>
+      <div class="finder" id="finderBox">
+        <svg id="finderSvg" viewBox="0 0 320 180" preserveAspectRatio="none" role="img" aria-label="ファインダー内での人物の収まり具合">
+          <rect id="finderBg" x="0" y="0" width="320" height="180" style="fill:var(--surface-2)"/>
+          <g id="grid" stroke="#2b3038" stroke-width="0.8"></g>
+          <line id="groundLine" x1="0" y1="0" x2="320" y2="0" stroke="#a6abb4" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.6"/>
+          <use href="#personShape" id="personFinder" fill="#f2f2ee"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="card" aria-label="数値">
+      <h2>数値</h2>
+      <div class="stats">
+        <div class="stat"><div class="k">水平画角</div><div class="v num" id="hFov">-</div></div>
+        <div class="stat"><div class="k">垂直画角</div><div class="v num" id="vFov">-</div></div>
+        <div class="stat"><div class="k">画面に収まる高さ（被写体位置）</div><div class="v num" id="frameH">-</div></div>
+        <div class="stat"><div class="k">画面に収まる幅（被写体位置）</div><div class="v num" id="frameW">-</div></div>
+        <div class="stat"><div class="k">人物が画面の高さに占める割合</div><div class="v num" id="ratio">-</div></div>
+        <div class="stat"><div class="k">ショットの目安</div><div class="v" id="shotKind">-</div></div>
+      </div>
+      <div class="judge" id="judge">-</div>
+    </section>
+  </div>
 
   <section class="card" aria-label="側面図">
     <h2>側面図（カメラと被写体の位置関係）</h2>
@@ -157,7 +203,6 @@ footer{border-top:1px solid var(--border);padding:1.25rem 0 2rem;color:var(--dim
       </g>
       <text id="dLabel" x="0" y="352" fill="#f2f2ee" font-size="14" text-anchor="middle" class="num"></text>
     </svg>
-    <p class="note">模式図です。縦横の縮尺は実際とは異なります。オレンジ色の部分が画角（垂直方向）に収まる範囲です。被写体が画面中央に来るようカメラを向けた場合を想定しています。</p>
   </section>
 
   <section class="card" aria-label="上面図">
@@ -194,43 +239,22 @@ footer{border-top:1px solid var(--border);padding:1.25rem 0 2rem;color:var(--dim
       </g>
       <text id="dLabelT" x="0" y="352" fill="#f2f2ee" font-size="14" text-anchor="middle" class="num"></text>
     </svg>
-    <p class="note">模式図です。縦横の縮尺は実際とは異なります。オレンジ色の部分が画角（水平方向）に収まる範囲、水色の線が被写体位置で画面の幅に収まる範囲です。</p>
   </section>
 
-  <div class="grid2">
-    <section class="card" aria-label="ファインダープレビュー">
-      <h2>ファインダープレビュー（16:9・横位置）</h2>
-      <div class="finder">
-        <svg id="finderSvg" viewBox="0 0 320 180" preserveAspectRatio="none" role="img" aria-label="ファインダー内での人物の収まり具合">
-          <rect id="finderBg" x="0" y="0" width="320" height="180" style="fill:var(--surface-2)"/>
-          <g id="grid" stroke="#2b3038" stroke-width="0.8"></g>
-          <line id="groundLine" x1="0" y1="0" x2="320" y2="0" stroke="#a6abb4" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.6"/>
-          <use href="#personShape" id="personFinder" fill="#f2f2ee"/>
-        </svg>
-      </div>
-      <p class="note">破線は地面の位置です。人物は画面中央に捉えた場合の大きさで表示しています（16:9フレーム基準）。</p>
-    </section>
-
-    <section class="card" aria-label="数値">
-      <h2>数値</h2>
-      <div class="stats">
-        <div class="stat"><div class="k">水平画角</div><div class="v num" id="hFov">-</div></div>
-        <div class="stat"><div class="k">垂直画角</div><div class="v num" id="vFov">-</div></div>
-        <div class="stat"><div class="k">画面に収まる高さ（被写体位置）</div><div class="v num" id="frameH">-</div></div>
-        <div class="stat"><div class="k">画面に収まる幅（被写体位置）</div><div class="v num" id="frameW">-</div></div>
-        <div class="stat"><div class="k">人物が画面の高さに占める割合</div><div class="v num" id="ratio">-</div></div>
-        <div class="stat"><div class="k">ショットの目安</div><div class="v" id="shotKind">-</div></div>
-      </div>
-      <div class="judge" id="judge">-</div>
-      <p class="hints" id="hints">-</p>
-    </section>
-  </div>
+  <section class="card notes-sec" aria-label="注記">
+    <h2>注記</h2>
+    <p class="hints" id="hints">-</p>
+    <p>センサーサイズ・焦点距離・被写体までの距離を動かすと、身長170cmの人物が16:9フレームにどう収まるかが分かります。配信カメラの設置距離やレンズ選びの目安にご利用ください。</p>
+    <p>画角と収まる大きさは、選択したセンサーの16:9フレーム（幅いっぱい、高さは幅×9/16）基準で計算しています。焦点距離は実焦点距離で、35mm判換算はセンサーサイズから自動で計算します。</p>
+    <p>ファインダープレビュー内の人物はドラッグで上下左右に動かせます。センサー・焦点距離・距離を変えると、配置は自動配置に戻ります。人物がフレームより大きいとき（ウェストアップ、バストアップ、顔アップなど）は、頭が切れないよう頭をフレームの上端に合わせた配置になります。破線は地面の位置です。</p>
+    <p>側面図・上面図は模式図です。縦横の縮尺は実際とは異なります。側面図のオレンジ色の部分が画角（垂直方向）に収まる範囲で、被写体が画面中央に来るようカメラを向けた場合を想定しています。上面図のオレンジ色の部分が画角（水平方向）に収まる範囲、水色の線が被写体位置で画面の幅に収まる範囲です。</p>
+    <p>計算は選択したセンサーサイズの16:9フレーム基準です。垂直画角 = 2×atan（センサー幅×9/16÷2÷焦点距離）、画面に収まる高さ = 距離 × センサー幅×9/16 ÷ 焦点距離、水平画角 = 2×atan（センサー幅÷2÷焦点距離）、画面に収まる幅 = 距離 × センサー幅 ÷ 焦点距離 で算出しています。実際のレンズの画角は機種やフォーカス位置により多少異なります。</p>
+  </section>
 
 </main>
 
 <footer>
   <div class="wrap">
-    <p>計算は選択したセンサーサイズの16:9フレーム基準です。垂直画角 = 2×atan（センサー幅×9/16÷2÷焦点距離）、画面に収まる高さ = 距離 × センサー幅×9/16 ÷ 焦点距離、水平画角 = 2×atan（センサー幅÷2÷焦点距離）、画面に収まる幅 = 距離 × センサー幅 ÷ 焦点距離 で算出しています。実際のレンズの画角は機種やフォーカス位置により多少異なります。</p>
     <p><a href="index.html">配信パッケージ販売サイト トップへ</a></p>
   </div>
 </footer>
@@ -305,6 +329,16 @@ SENSORS.forEach(function(s){
 /* 側面図の固定寸法 */
 var GROUND_Y = 308, CAM_X = 94, CAM_Y = 219, YS = 1.05; /* 1cm = 1.05px */
 var PERSON_TOP = GROUND_Y - PERSON_CM * YS; /* 129.5 */
+
+/* ファインダープレビューの人物配置（ドラッグ対応） */
+var lastW = 320, lastH = 180, dragDX = 0, dragDY = 0;
+function placePerson(){
+  var baseX = lastW / 2 - 25;
+  /* 人物がフレームより大きいときは頭をフレーム上端に合わせ、頭が切れないようにする */
+  var baseY = Math.max(0, (lastH - PERSON_CM) / 2);
+  $("personFinder").setAttribute("transform",
+    "translate(" + (baseX + dragDX) + "," + (baseY + dragDY) + ") scale(0.5)");
+}
 
 function update(){
   var f = focalFromSlider(parseFloat(focalEl.value));
@@ -466,13 +500,44 @@ function update(){
   gl.setAttribute("x2", W);
   gl.setAttribute("y1", groundY); gl.setAttribute("y2", groundY);
   gl.setAttribute("stroke-width", Math.max(W, H) / 300);
-  var pf = $("personFinder");
-  pf.setAttribute("transform",
-    "translate(" + (W / 2 - 25) + "," + ((H - PERSON_CM) / 2) + ") scale(0.5)");
+  lastW = W; lastH = H;
+  dragDX = 0; dragDY = 0; /* パラメータ変更時は自動配置に戻す */
+  placePerson();
 }
 
 focalEl.addEventListener("input", update);
 distEl.addEventListener("input", update);
+
+/* ファインダープレビュー内の人物をドラッグで移動 */
+var finderSvg = $("finderSvg");
+var dragStart = null, dragBase = null;
+function toSvgCoords(evt){
+  var pt = finderSvg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  var ctm = finderSvg.getScreenCTM();
+  if (!ctm) return { x: 0, y: 0 };
+  var p = pt.matrixTransform(ctm.inverse());
+  return { x: p.x, y: p.y };
+}
+finderSvg.addEventListener("pointerdown", function(evt){
+  evt.preventDefault();
+  dragStart = toSvgCoords(evt);
+  dragBase = { x: dragDX, y: dragDY };
+  if (finderSvg.setPointerCapture) {
+    try { finderSvg.setPointerCapture(evt.pointerId); } catch (e) {}
+  }
+});
+finderSvg.addEventListener("pointermove", function(evt){
+  if (!dragStart) return;
+  var p = toSvgCoords(evt);
+  dragDX = dragBase.x + (p.x - dragStart.x);
+  dragDY = dragBase.y + (p.y - dragStart.y);
+  placePerson();
+});
+function endDrag(){ dragStart = null; }
+finderSvg.addEventListener("pointerup", endDrag);
+finderSvg.addEventListener("pointercancel", endDrag);
+
 update();
 })();
 </script>
